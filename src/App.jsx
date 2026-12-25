@@ -4,6 +4,7 @@ import { useAuth } from './AuthContext'
 import ProtectedRoute from './ProtectedRoute'
 import Login from './pages/Login'
 import Lists from './pages/Lists'
+import ListDetail from './pages/ListDetail'
 
 function Layout() {
   const { session } = useAuth()
@@ -28,6 +29,7 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route element={<Layout />}>
             <Route path="/" element={<Lists />} />
+            <Route path="/lists/:id" element={<ListDetail />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
