@@ -29,6 +29,14 @@ A simple to-do list web app with user accounts. Users sign up, log in, create li
 
 Every table has Row Level Security switched on. The rules only let a logged-in user read or change rows whose user_id is their own, so editing URLs or sending hand-made requests cannot reveal another user's data. Passwords are handled by Supabase Auth and stored as hashes, never as plain text. Only the public publishable key is in the app, and no secret keys are in this repository.
 
+## Extras
+
+Beyond the required features, I added:
+
+- **Due dates:** an optional due date on each item that can be set when adding and changed when editing. Open items whose date has passed are shown in red as overdue.
+- **Dark mode:** the app follows the device's light or dark setting.
+- **CI with tests:** a GitHub Actions workflow (`.github/workflows/ci.yml`) runs the lint check, the tests and a test build on every push. Run the tests yourself with `npm test`.
+
 ## Known issues
 
 - Free Supabase projects pause after a week without activity. If the app shows errors, the project may need resuming.
