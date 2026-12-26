@@ -2,17 +2,8 @@ import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../AuthContext'
+import { friendlyError } from '../friendlyError'
 
-function friendlyError(message) {
-  const text = message.toLowerCase()
-  if (text.includes('already registered')) {
-    return 'An account with this email already exists. Try logging in instead.'
-  }
-  if (text.includes('invalid login')) {
-    return 'Wrong email or password. Please try again.'
-  }
-  return message
-}
 
 export default function Login() {
   const { session, loading } = useAuth()
