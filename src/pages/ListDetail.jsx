@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { formatDue, isOverdue } from '../dates'
 
 export default function ListDetail() {
   const { id } = useParams()
@@ -10,8 +11,10 @@ export default function ListDetail() {
   const [notFound, setNotFound] = useState(false)
   const [error, setError] = useState('')
   const [newText, setNewText] = useState('')
+  const [newDue, setNewDue] = useState('')
   const [editingId, setEditingId] = useState(null)
   const [editText, setEditText] = useState('')
+  const [filter, setFilter] = useState('all') // 'all', 'open' or 'done'
 
   const load = useCallback(async () => {
     const { data: listData, error: listError } = await supabase
@@ -30,7 +33,7 @@ export default function ListDetail() {
 
     const { data: itemData, error: itemError } = await supabase
       .from('items')
-      .select('id, text, done')
+      .select('id, text, done, due_date')
       .eq('list_id', id)
       .order('created_at', { ascending: true })
 
@@ -53,12 +56,13 @@ export default function ListDetail() {
     setError('')
     const { error: addError } = await supabase
       .from('items')
-      .insert({ list_id: id, text })
+      .insert({ list_id: id, text, due_date: newDue || null })
     if (addError) {
       setError(addError.message)
       return
     }
     setNewText('')
+    setNewDue('')
     load()
   }
 
@@ -100,7 +104,16 @@ export default function ListDetail() {
     if (deleteError) setError(deleteError.message)
     else load()
   }
-
+  async function clearCompleted() {
+  setError('')
+  const { error: clearError } = await supabase
+    .from('items')
+    .delete()
+    .eq('list_id', id)
+    .eq('done', true)
+  if (clearError) setError(clearError.message)
+  else load()
+}
   if (loading) return <main><p>Loading…</p></main>
 
   if (notFound) {
@@ -114,6 +127,9 @@ export default function ListDetail() {
 
   // Open items first, done items at the bottom (order inside each group is kept).
   const sorted = [...items].sort((a, b) => Number(a.done) - Number(b.done))
+  const visible = sorted.filter((item) =>
+  filter === 'all' ? true : filter === 'open' ? !item.done : item.done
+)
   const openCount = items.filter((item) => !item.done).length
 
   return (
@@ -130,15 +146,36 @@ export default function ListDetail() {
           value={newText}
           onChange={(e) => setNewText(e.target.value)}
         />
+        <label htmlFor="new-due" className="sr-only">Due date (optional)</label>
+<input
+  id="new-due"
+  type="date"
+  value={newDue}
+  onChange={(e) => setNewDue(e.target.value)}
+/>
         <button type="submit" className="primary">Add</button>
       </form>
 
       {error && <p className="error" role="alert">{error}</p>}
       {items.length === 0 && <p className="empty">This list is empty. Add your first item above.</p>}
-
+      <div className="row">
+  {['all', 'open', 'done'].map((name) => (
+    <button
+      key={name}
+      className={filter === name ? 'primary' : ''}
+      onClick={() => setFilter(name)}
+    >
+      {name[0].toUpperCase() + name.slice(1)}
+    </button>
+  ))}
+  <button onClick={clearCompleted}>Clear completed</button>
+</div>
       <ul className="cards">
-        {sorted.map((item) => (
-          <li key={item.id} className={item.done ? 'card done' : 'card'}>
+        {visible.map((item) => (
+          <li
+  key={item.id}
+  className={`card${item.done ? ' done' : ''}${isOverdue(item.due_date, item.done) ? ' overdue' : ''}`}
+>
             <input
               type="checkbox"
               checked={item.done}
@@ -159,6 +196,12 @@ export default function ListDetail() {
             ) : (
               <>
                 <span className="item-text">{item.text}</span>
+                {item.due_date && (
+  <span className="due">
+    {isOverdue(item.due_date, item.done) ? 'Overdue: ' : 'Due '}
+    {formatDue(item.due_date)}
+  </span>
+)}
                 <div className="actions">
                   <button
                     onClick={() => {

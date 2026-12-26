@@ -66,3 +66,29 @@ input[type='checkbox'] { width: 22px; height: 22px; flex: none; }
   margin-top: 16px;
   width: 100%;
 }
+@media (prefers-color-scheme: dark) {
+  body { background: #0f1a1f; color: #e6eef2; }
+  .topbar, .card, button, input[type='text'], input[type='email'],
+  input[type='password'], input:not([type]) {
+    background: #17252c; border-color: #33474f; color: #e6eef2;
+  }
+  .badge { background: #12423b; color: #bfeae3; }
+  .error { background: #3a1714; color: #f6c9c5; }
+  .done .item-text { color: #8da1ab; }
+  .empty, .center, .topbar .who { color: #9fb2bb; }
+}
+.due { font-size: 0.85rem; color: #5b6b75; }
+.card.overdue { border-color: #e3b5b1; }
+.card.overdue .due { color: #b3261e; font-weight: 600; }
+.row input[type='date'] { flex: 0 1 11rem; }
+@media (prefers-color-scheme: dark) {
+  input[type='date'] {
+    background: #17252c;
+    border-color: #33474f;
+    color: #e6eef2;
+    color-scheme: dark;
+  }
+  .due { color: #9fb2bb; }
+  .card.overdue { border-color: #7a3430; }
+  .card.overdue .due { color: #f19b94; }
+}

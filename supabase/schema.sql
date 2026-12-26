@@ -41,3 +41,4 @@ create policy "Users manage their own items"
       where l.id = list_id and l.user_id = (select auth.uid())
     )
   );
+  alter table public.items add column due_date date;
