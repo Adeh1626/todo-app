@@ -1,16 +1,36 @@
-# React + Vite
+# To-Do Lists
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A simple to-do list web app with user accounts. Users sign up, log in, create lists, and add, edit, tick off and delete items. Everything is stored on a server and each user can only see their own data.
 
-Currently, two official plugins are available:
+**Live app:** [https://adeh-todo-lists.vercel.app/login]
+**Test account:** monsuratkubura@gmail.com / Abcdef&123 (has lists with a mix of done and open items)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Stack and hosting
 
-## React Compiler
+- React and Vite, with React Router
+- Supabase: email and password login, Postgres database, Row Level Security rules
+- Hosted on Vercel (the web app) and Supabase (database and login), both on free plans
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Run it locally
 
-## Expanding the Oxlint configuration
+1. Install Node.js (LTS version) and Git.
+2. Create a free project at supabase.com. In its SQL Editor, run the contents of `supabase/schema.sql`.
+3. In Supabase go to Authentication, then Sign In / Providers, then Email, and turn off "Confirm email".
+4. Get the code and install it:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+   git clone [https://github.com/Adeh1626/todo-app.git]
+   cd todo-app
+   npm install
+
+5. Copy `.env.example` to `.env.local` and fill in your Supabase project URL and publishable key (Connect button in the Supabase dashboard).
+6. Run `npm run dev` and open http://localhost:5173.
+
+## How data is kept private
+
+Every table has Row Level Security switched on. The rules only let a logged-in user read or change rows whose user_id is their own, so editing URLs or sending hand-made requests cannot reveal another user's data. Passwords are handled by Supabase Auth and stored as hashes, never as plain text. Only the public publishable key is in the app, and no secret keys are in this repository.
+
+## Known issues
+
+- Free Supabase projects pause after a week without activity. If the app shows errors, the project may need resuming.
+- Password reset by email is not included.
+- Deleting a list uses the browser's standard confirmation box.
