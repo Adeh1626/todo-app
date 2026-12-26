@@ -14,6 +14,7 @@ export default function ListDetail() {
   const [newDue, setNewDue] = useState('')
   const [editingId, setEditingId] = useState(null)
   const [editText, setEditText] = useState('')
+  const [editDue, setEditDue] = useState('')
   const [filter, setFilter] = useState('all') // 'all', 'open' or 'done'
 
   const load = useCallback(async () => {
@@ -85,7 +86,7 @@ export default function ListDetail() {
     setError('')
     const { error: editError } = await supabase
       .from('items')
-      .update({ text })
+      .update({ text, due_date: editDue || null })
       .eq('id', itemId)
     if (editError) {
       setError(editError.message)
@@ -190,6 +191,12 @@ export default function ListDetail() {
                   onChange={(e) => setEditText(e.target.value)}
                   autoFocus
                 />
+                <input
+  type="date"
+  aria-label="Due date (optional)"
+  value={editDue}
+  onChange={(e) => setEditDue(e.target.value)}
+/>
                 <button className="primary" onClick={() => saveEdit(item.id)}>Save</button>
                 <button onClick={() => setEditingId(null)}>Cancel</button>
               </div>
@@ -207,6 +214,7 @@ export default function ListDetail() {
                     onClick={() => {
                       setEditingId(item.id)
                       setEditText(item.text)
+                      setEditDue(item.due_date || '')
                     }}
                   >
                     Edit
