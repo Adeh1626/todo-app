@@ -62,3 +62,7 @@ input[type='checkbox'] { width: 22px; height: 22px; flex: none; }
   .actions { width: 100%; }
   .actions button { flex: 1; }
 }
+.auth form button.primary {
+  margin-top: 16px;
+  width: 100%;
+}
