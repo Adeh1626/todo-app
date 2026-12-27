@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ChevronRight, ListChecks, Plus } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
 export default function Lists() {
@@ -7,8 +8,6 @@ export default function Lists() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [newName, setNewName] = useState('')
-  const [editingId, setEditingId] = useState(null)
-  const [editName, setEditName] = useState('')
 
   async function loadLists() {
     const { data, error: loadError } = await supabase
@@ -42,104 +41,54 @@ export default function Lists() {
     loadLists()
   }
 
-  async function renameList(id) {
-    const name = editName.trim()
-    if (!name) {
-      setError('A list needs a name.')
-      return
-    }
-    setError('')
-    const { error: renameError } = await supabase
-      .from('lists')
-      .update({ name })
-      .eq('id', id)
-    if (renameError) {
-      setError(renameError.message)
-      return
-    }
-    setEditingId(null)
-    loadLists()
-  }
-
-  async function deleteList(list) {
-    const sure = window.confirm(
-      `Delete "${list.name}" and everything in it? This cannot be undone.`
-    )
-    if (!sure) return
-    setError('')
-    const { error: deleteError } = await supabase
-      .from('lists')
-      .delete()
-      .eq('id', list.id)
-    if (deleteError) {
-      setError(deleteError.message)
-      return
-    }
-    loadLists()
-  }
-
   return (
-    <main>
-      <h1>My lists</h1>
+    <main className="page">
+      <section className="panel" aria-labelledby="lists-title">
+        <div className="panel-head">
+          <h1 id="lists-title" className="panel-title">
+            <ListChecks size={20} aria-hidden="true" />
+            My lists
+          </h1>
+          <span className="count" aria-label={`${lists.length} lists`}>
+            {lists.length}
+          </span>
+        </div>
 
-      <form onSubmit={addList} className="row">
-        <label htmlFor="new-list" className="sr-only">New list name</label>
-        <input
-          id="new-list"
-          placeholder="New list name, e.g. Groceries"
-          value={newName}
-          onChange={(e) => setNewName(e.target.value)}
-        />
-        <button type="submit" className="primary">Add list</button>
-      </form>
+        <form onSubmit={addList} className="inline-form">
+          <label htmlFor="new-list" className="sr-only">New list name</label>
+          <input
+            id="new-list"
+            className="field"
+            placeholder="Create a list…"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+          />
+          <button type="submit" className="round-btn" aria-label="Add list">
+            <Plus size={20} aria-hidden="true" />
+          </button>
+        </form>
 
-      {error && <p className="error" role="alert">{error}</p>}
-      {loading && <p>Loading your lists…</p>}
-      {!loading && lists.length === 0 && (
-        <p className="empty">You have no lists yet. Create your first one above.</p>
-      )}
+        {error && <p className="error" role="alert">{error}</p>}
+        {loading && <p className="muted">Loading your lists…</p>}
+        {!loading && lists.length === 0 && (
+          <p className="empty">You have no lists yet. Create your first one above.</p>
+        )}
 
-      <ul className="cards">
-        {lists.map((list) => {
-          const open = list.items.filter((item) => !item.done).length
-          return (
-            <li key={list.id} className="card">
-              {editingId === list.id ? (
-                <div className="row">
-                  <input
-                    aria-label="List name"
-                    value={editName}
-                    onChange={(e) => setEditName(e.target.value)}
-                    autoFocus
-                  />
-                  <button className="primary" onClick={() => renameList(list.id)}>Save</button>
-                  <button onClick={() => setEditingId(null)}>Cancel</button>
-                </div>
-              ) : (
-                <>
-                  <Link to={`/lists/${list.id}`} className="list-name">
-                    {list.name}
-                  </Link>
-                  <span className="badge">{open} open</span>
-                  <div className="actions">
-                    <button
-                      onClick={() => {
-                        setEditingId(list.id)
-                        setEditName(list.name)
-                      }}
-                    >
-                      Rename
-                    </button>
-                    <button className="danger" onClick={() => deleteList(list)}>
-                      Delete
-                    </button>
-                  </div>
-                </>
-              )}
-            </li>
-          )
-        })}
-      </ul>
+        <ul className="list-rows">
+          {lists.map((list) => {
+            const open = list.items.filter((item) => !item.done).length
+            return (
+              <li key={list.id}>
+                <Link to={`/lists/${list.id}`} className="list-row">
+                  <span className="list-name">{list.name}</span>
+                  <span className="count" aria-label={`${open} open`}>{open}</span>
+                  <ChevronRight size={20} aria-hidden="true" className="chevron" />
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
     </main>
   )
 }

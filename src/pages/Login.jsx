@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
+import { Eye, EyeOff } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../AuthContext'
 import { friendlyError } from '../friendlyError'
-
 
 export default function Login() {
   const { session, loading } = useAuth()
   const [mode, setMode] = useState('login') // 'login' or 'signup'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -46,42 +47,64 @@ export default function Login() {
     setError('')
   }
 
+  const isLogin = mode === 'login'
+
   return (
-    <main className="card auth">
-      <h1>{mode === 'login' ? 'Log in' : 'Create your account'}</h1>
+    <main className="auth-page">
+      <div className="auth-card">
+        <p className="auth-brand">To-Do Lists</p>
+        <p className="eyebrow">Plan it. Do it. Tick it.</p>
+        <h1 className="auth-title">{isLogin ? 'Welcome back' : 'Create your account'}</h1>
+        <p className="auth-sub">
+          {isLogin ? 'Sign in to pick up right where you left off.' : 'It takes a few seconds.'}
+        </p>
 
-      <form onSubmit={handleSubmit} noValidate>
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
+        <form onSubmit={handleSubmit} noValidate className="auth-form">
+          <label htmlFor="email">Email address</label>
+          <input
+            id="email"
+            className="field"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
 
-        <label htmlFor="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
+          <label htmlFor="password">Password</label>
+          <div className="password-wrap">
+            <input
+              id="password"
+              className="field"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete={isLogin ? 'current-password' : 'new-password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <button
+              type="button"
+              className="eye"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-pressed={showPassword}
+            >
+              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
+          </div>
 
-        {error && <p className="error" role="alert">{error}</p>}
+          {error && <p className="error" role="alert">{error}</p>}
 
-        <button type="submit" className="primary" disabled={busy}>
-          {busy ? 'Please wait…' : mode === 'login' ? 'Log in' : 'Sign up'}
-        </button>
-      </form>
+          <button type="submit" className="primary wide" disabled={busy}>
+            {busy ? 'Please wait…' : isLogin ? 'Sign in' : 'Sign up'}
+          </button>
+        </form>
 
-      <p className="switch">
-        {mode === 'login' ? 'New here?' : 'Already have an account?'}{' '}
-        <button type="button" className="link" onClick={switchMode}>
-          {mode === 'login' ? 'Create an account' : 'Log in'}
-        </button>
-      </p>
+        <p className="switch">
+          {isLogin ? 'New here?' : 'Already have an account?'}{' '}
+          <button type="button" className="link" onClick={switchMode}>
+            {isLogin ? 'Create an account' : 'Log in'}
+          </button>
+        </p>
+      </div>
     </main>
   )
 }
